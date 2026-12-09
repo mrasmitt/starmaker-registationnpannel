@@ -237,3 +237,18 @@ newRegBtn.addEventListener('click', () => {
 });
 
 loadConfig();
+
+// Rotate header photo every 5 seconds (add more filenames like 'pic2.jpg', 'pic3.jpg' to this list)
+const headerPhotos = ['pic1.jpg'];
+let currentPhotoIndex = 0;
+const headerPhotoEl = document.getElementById('header-photo');
+if (headerPhotoEl && headerPhotos.length > 1) {
+  setInterval(() => {
+    currentPhotoIndex = (currentPhotoIndex + 1) % headerPhotos.length;
+    headerPhotoEl.style.opacity = '0.3';
+    setTimeout(() => {
+      headerPhotoEl.src = headerPhotos[currentPhotoIndex];
+      headerPhotoEl.style.opacity = '1';
+    }, 200);
+  }, 5000);
+}
