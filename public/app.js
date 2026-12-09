@@ -216,9 +216,9 @@ async function completeVerification(payload) {
     .join('');
 
   if (data.studentNotification.autoSent) {
-    studentWaNotice.innerHTML = `Payment confirmation message sent to your WhatsApp (${reg.mobile}).`;
+    studentWaNotice.innerHTML = `Payment confirmation message sent to your WhatsApp (${reg.mobile}) and Coaching Centre (7091108749).`;
   } else {
-    studentWaNotice.innerHTML = `Payment Successful! <a href="${data.studentNotification.waLink}" target="_blank" rel="noopener">Get Payment Confirmation on WhatsApp</a>.`;
+    studentWaNotice.innerHTML = `Payment Successful! <a href="${data.studentNotification.waLink}" target="_blank" rel="noopener">Get Receipt on WhatsApp</a> &nbsp;|&nbsp; <a href="${data.adminNotification.waLink}" target="_blank" rel="noopener">Send Paid Details to Coaching (7091108749)</a>`;
   }
 
   paymentSection.classList.add('hidden');

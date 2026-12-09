@@ -118,6 +118,23 @@ function buildAdminWhatsAppText(reg) {
   ].join('\n');
 }
 
+function buildAdminPaidWhatsAppText(reg) {
+  return [
+    `*Payment Received - Star Maker Coaching Centre*`,
+    `Status: PAID`,
+    `Reg ID: ${reg.regId}`,
+    `Receipt No: ${reg.receiptNo}`,
+    `Payment ID: ${reg.paymentId}`,
+    `Amount Paid: Rs. ${reg.amount}`,
+    ``,
+    `Student: ${reg.studentName}`,
+    `Class: ${reg.studentClass}`,
+    `School: ${reg.schoolName}`,
+    `Father: ${reg.fatherName}`,
+    `Mobile: ${reg.mobile}`,
+  ].join('\n');
+}
+
 function buildStudentPaymentWhatsAppText(reg) {
   return [
     `*Payment Successful - Star Maker Coaching Centre*`,
@@ -342,12 +359,20 @@ app.post('/api/verify-payment', async (req, res) => {
   const studentWaResult = await sendWhatsAppCloudMessage(reg.mobile, studentMsg);
   const studentWaLink = `https://wa.me/91${reg.mobile}?text=${encodeURIComponent(studentMsg)}`;
 
+  const adminPaidMsg = buildAdminPaidWhatsAppText(reg);
+  const adminPaidWaResult = await sendWhatsAppCloudMessage(ADMIN_WHATSAPP, adminPaidMsg);
+  const adminPaidWaLink = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(adminPaidMsg)}`;
+
   res.json({
     success: true,
     registration: reg,
     studentNotification: {
       autoSent: studentWaResult.sent,
       waLink: studentWaLink,
+    },
+    adminNotification: {
+      autoSent: adminPaidWaResult.sent,
+      waLink: adminPaidWaLink,
     },
   });
 });
