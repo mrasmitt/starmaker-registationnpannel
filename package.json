@@ -1,0 +1,14 @@
+{
+  "name": "starmaker-registration",
+  "version": "1.0.0",
+  "description": "Star Maker Coaching Centre - Talent Scholarship and Award Test Registration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "razorpay": "^2.9.6"
+  }
+}

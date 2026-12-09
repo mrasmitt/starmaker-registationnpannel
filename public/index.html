@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star Maker Coaching Centre — Scholarship &amp; Award Test Registration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Header Banner -->
+    <header class="hero-header no-print">
+      <div class="hero-inner">
+        <div class="logo-badge" aria-label="Star Maker Coaching Centre Logo">
+          <video class="star-logo-video" src="logo.mp4" autoplay loop muted playsinline></video>
+        </div>
+        <div class="hero-text">
+          <h1>Star maker coaching centre for CBSE 6th to 12th</h1>
+          <p class="sub-heading">STAR MAKER TALENT SCHOLARSHIP AND AWARD TEST</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+      <!-- Step 1: Registration Form -->
+      <section id="form-section" class="card no-print">
+        <div class="card-header">
+          <h2>Student Registration Form</h2>
+          <span id="fee-badge" class="fee-badge">Registration Fee: ₹30</span>
+        </div>
+
+        <form id="registration-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label for="studentName">Student's Name <span class="req">*</span></label>
+              <input type="text" id="studentName" name="studentName" placeholder="Enter student's full name" required />
+            </div>
+
+            <div class="form-group">
+              <label for="studentClass">Class <span class="req">*</span></label>
+              <select id="studentClass" name="studentClass" required>
+                <option value="">Select Class</option>
+                <option value="6th">6th (CBSE)</option>
+                <option value="7th">7th (CBSE)</option>
+                <option value="8th">8th (CBSE)</option>
+                <option value="9th">9th (CBSE)</option>
+                <option value="10th">10th (CBSE)</option>
+                <option value="11th">11th (CBSE)</option>
+                <option value="12th">12th (CBSE)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="mobile">Mobile Number <span class="req">*</span></label>
+              <input type="tel" id="mobile" name="mobile" placeholder="10-digit WhatsApp number" maxlength="10" pattern="[0-9]{10}" required />
+            </div>
+
+            <div class="form-group full-width">
+              <label for="schoolName">School Name <span class="req">*</span></label>
+              <input type="text" id="schoolName" name="schoolName" placeholder="Enter current school name" required />
+            </div>
+
+            <div class="form-group full-width">
+              <label for="fatherName">Father's Name <span class="req">*</span></label>
+              <input type="text" id="fatherName" name="fatherName" placeholder="Enter father's full name" required />
+            </div>
+          </div>
+
+          <div id="form-error" class="alert-error hidden"></div>
+
+          <button type="submit" id="submit-btn" class="btn-primary">
+            Register &amp; Proceed to Payment
+          </button>
+        </form>
+      </section>
+
+      <!-- Step 2: Payment Confirmation -->
+      <section id="payment-section" class="card hidden no-print">
+        <div class="card-header">
+          <h2>Complete Your Payment</h2>
+          <span class="status-pill pending">Payment Pending</span>
+        </div>
+
+        <div class="summary-box" id="payment-summary"></div>
+
+        <div class="wa-notice" id="admin-wa-notice"></div>
+
+        <div class="payment-actions">
+          <button id="pay-now-btn" class="btn-primary">Pay ₹<span id="pay-amount">30</span> Now</button>
+          <button id="back-btn" class="btn-secondary" type="button">Edit Details</button>
+        </div>
+      </section>
+
+      <!-- Step 3: Official Payment Receipt (Receiving) -->
+      <section id="receipt-section" class="card receipt-card hidden">
+        <div class="receipt-header">
+          <div class="receipt-brand">
+            <svg viewBox="0 0 80 80" class="star-logo-sm" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="40" cy="40" r="37" fill="#0F172A" stroke="#D97706" stroke-width="3" />
+              <polygon points="40,12 47.5,28.5 65.5,30.5 52,42.5 55.5,60.5 40,51.5 24.5,60.5 28,42.5 14.5,30.5 32.5,28.5" fill="#F59E0B" />
+              <text x="40" y="45" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="800" font-family="Inter, sans-serif">SM</text>
+            </svg>
+            <div>
+              <h2>Star maker coaching centre for CBSE 6th to 12th</h2>
+              <p>STAR MAKER TALENT SCHOLARSHIP AND AWARD TEST</p>
+            </div>
+          </div>
+          <div class="receipt-badge">PAID RECEIPT</div>
+        </div>
+
+        <div class="receipt-body" id="receipt-details"></div>
+
+        <div class="receipt-exam-info">
+          <p><strong>Exam centre :-</strong> STAR MAKER COACHING CENTRE, NEAR KRISHNA MAHILA COLLEGE NICHLI ROAD JAHANABAD, 7091108749</p>
+          <p><strong>TIME :-</strong> 11 A.M &nbsp;|&nbsp; <strong>DATE:</strong> 27 DECEMBER 2026</p>
+        </div>
+
+        <div id="student-wa-notice" class="wa-notice no-print"></div>
+
+        <div class="receipt-actions no-print">
+          <button id="print-receipt-btn" class="btn-primary" type="button">Download / Print Receipt</button>
+          <button id="new-reg-btn" class="btn-secondary" type="button">New Registration</button>
+        </div>
+      </section>
+
+      <!-- Exam Centre Details Footer Card -->
+      <footer class="exam-footer no-print">
+        <div class="exam-footer-item">
+          <span class="footer-label">Exam centre :-</span>
+          <span>STAR MAKER COACHING CENTRE, NEAR KRISHNA MAHILA COLLEGE NICHLI ROAD JAHANABAD, <a href="tel:7091108749">7091108749</a></span>
+        </div>
+        <div class="exam-footer-meta">
+          <div><strong>TIME :-</strong> 11 A.M</div>
+          <div><strong>DATE:</strong> 27 DECEMBER 2026</div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
