@@ -4,6 +4,11 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const Razorpay = require('razorpay');
+const { createClient } = require('@supabase/supabase-js');
+
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -34,6 +39,23 @@ function readRegistrations() {
 
 function writeRegistrations(list) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(list, null, 2), 'utf8');
+}
+
+function mapRowToReg(row) {
+  return {
+    regId: row.reg_id,
+    studentName: row.student_name,
+    studentClass: row.student_class,
+    schoolName: row.school_name,
+    fatherName: row.father_name,
+    mobile: row.mobile,
+    amount: row.amount,
+    paymentStatus: row.payment_status,
+    paymentId: row.payment_id,
+    receiptNo: row.receipt_no,
+    createdAt: row.created_at,
+    paidAt: row.paid_at,
+  };
 }
 
 function getRazorpayInstance() {
@@ -135,9 +157,7 @@ app.post('/api/register', async (req, res) => {
     return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number.' });
   }
 
-  const list = readRegistrations();
-  const nextNum = list.length + 1;
-  const regId = `SM-2026-${String(nextNum).padStart(4, '0')}`;
+  const regId = `SM-2026-${String(Date.now()).slice(-6)}`;
 
   const registration = {
     regId,
@@ -154,8 +174,33 @@ app.post('/api/register', async (req, res) => {
     paidAt: null,
   };
 
-  list.push(registration);
-  writeRegistrations(list);
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('registrations')
+      .insert([
+        {
+          reg_id: registration.regId,
+          student_name: registration.studentName,
+          student_class: registration.studentClass,
+          school_name: registration.schoolName,
+          father_name: registration.fatherName,
+          mobile: registration.mobile,
+          amount: registration.amount,
+          payment_status: registration.paymentStatus,
+        },
+      ])
+      .select()
+      .single();
+
+    if (error) {
+      return res.status(500).json({ error: 'Database error: ' + error.message });
+    }
+    Object.assign(registration, mapRowToReg(data));
+  } else {
+    const list = readRegistrations();
+    list.push(registration);
+    writeRegistrations(list);
+  }
 
   const adminMsg = buildAdminWhatsAppText(registration);
   const adminWaResult = await sendWhatsAppCloudMessage(ADMIN_WHATSAPP, adminMsg);
@@ -176,8 +221,19 @@ app.post('/api/create-order', async (req, res) => {
     return res.status(400).json({ error: 'Registration ID is required.' });
   }
 
-  const list = readRegistrations();
-  const reg = list.find((r) => r.regId === regId);
+  let reg = null;
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('registrations')
+      .select('*')
+      .eq('reg_id', regId)
+      .single();
+    if (!error && data) reg = mapRowToReg(data);
+  } else {
+    const list = readRegistrations();
+    reg = list.find((r) => r.regId === regId);
+  }
+
   if (!reg) {
     return res.status(404).json({ error: 'Registration not found.' });
   }
@@ -218,9 +274,24 @@ app.post('/api/create-order', async (req, res) => {
 app.post('/api/verify-payment', async (req, res) => {
   const { regId, razorpay_order_id, razorpay_payment_id, razorpay_signature, demo } = req.body || {};
 
-  const list = readRegistrations();
-  const idx = list.findIndex((r) => r.regId === regId);
-  if (idx === -1) {
+  let reg = null;
+  let list = [];
+  let idx = -1;
+
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('registrations')
+      .select('*')
+      .eq('reg_id', regId)
+      .single();
+    if (!error && data) reg = mapRowToReg(data);
+  } else {
+    list = readRegistrations();
+    idx = list.findIndex((r) => r.regId === regId);
+    if (idx !== -1) reg = list[idx];
+  }
+
+  if (!reg) {
     return res.status(404).json({ error: 'Registration not found.' });
   }
 
@@ -247,13 +318,28 @@ app.post('/api/verify-payment', async (req, res) => {
     return res.status(400).json({ error: 'Payment verification failed.' });
   }
 
-  const reg = list[idx];
   reg.paymentStatus = 'PAID';
   reg.paymentId = paymentId;
   reg.receiptNo = `REC-${reg.regId}`;
   reg.paidAt = new Date().toISOString();
-  list[idx] = reg;
-  writeRegistrations(list);
+
+  if (supabase) {
+    const { error } = await supabase
+      .from('registrations')
+      .update({
+        payment_status: reg.paymentStatus,
+        payment_id: reg.paymentId,
+        receipt_no: reg.receiptNo,
+        paid_at: reg.paidAt,
+      })
+      .eq('reg_id', reg.regId);
+    if (error) {
+      return res.status(500).json({ error: 'Failed to update payment in database: ' + error.message });
+    }
+  } else {
+    list[idx] = reg;
+    writeRegistrations(list);
+  }
 
   const studentMsg = buildStudentPaymentWhatsAppText(reg);
   const studentWaResult = await sendWhatsAppCloudMessage(reg.mobile, studentMsg);
@@ -269,7 +355,17 @@ app.post('/api/verify-payment', async (req, res) => {
   });
 });
 
-app.get('/api/registrations', (_req, res) => {
+app.get('/api/registrations', async (_req, res) => {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('registrations')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) {
+      return res.status(500).json({ error: error.message });
+    }
+    return res.json(data.map(mapRowToReg));
+  }
   res.json(readRegistrations());
 });
 
