@@ -240,11 +240,8 @@ app.post('/api/create-order', async (req, res) => {
 
   const razorpay = getRazorpayInstance();
   if (!razorpay) {
-    return res.json({
-      demo: true,
-      regId: reg.regId,
-      amount: EXAM_FEE_INR * 100,
-      currency: 'INR',
+    return res.status(500).json({
+      error: 'Razorpay is not configured. Please add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in environment variables.',
     });
   }
 
