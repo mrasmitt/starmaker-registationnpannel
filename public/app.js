@@ -239,7 +239,7 @@ newRegBtn.addEventListener('click', () => {
 loadConfig();
 
 // Rotate header photo every 5 seconds (add more filenames like 'pic2.jpg', 'pic3.jpg' to this list)
-const headerPhotos = ['pic1.jpg'];
+const headerPhotos = ['pic1.jpg', 'pic2.jpg'];
 let currentPhotoIndex = 0;
 const headerPhotoEl = document.getElementById('header-photo');
 if (headerPhotoEl && headerPhotos.length > 1) {
