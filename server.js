@@ -10,7 +10,7 @@ const PORT = process.env.PORT || 3000;
 const EXAM_FEE_INR = Number(process.env.EXAM_FEE_INR) || 30;
 const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || '917091108749';
 
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.VERCEL ? path.join('/tmp', 'data') : path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'registrations.json');
 
 if (!fs.existsSync(DATA_DIR)) {
@@ -273,6 +273,10 @@ app.get('/api/registrations', (_req, res) => {
   res.json(readRegistrations());
 });
 
-app.listen(PORT, () => {
-  console.log(`Star Maker Registration Server running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Star Maker Registration Server running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
